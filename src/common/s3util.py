@@ -14,6 +14,8 @@ from common.progress_bar import create_progress_bar, ProgressCallback
 from common.graphql_client import APIInvoker
 from common.utils import convert_string_to_date_time
 
+
+
 BUCKET_OWNER_ACL = 'bucket-owner-full-control'
 SINGLE_PUT_LIMIT = 5 * 1024 * 1024 * 1024  # 5GB
 MAX_PART_NUMBER = 9999
@@ -139,6 +141,9 @@ class S3Bucket:
                 file_size, msg = self.get_object_size(key)
                 task_id = progress.add_task("Downloading object...", total=file_size)
                 progress_callback = ProgressCallback(file_size, progress, task_id)
+                #
+                #gui_progress_callback = GuiProgress(file_size, progress)
+                #
                 # Use download_fileobj instead of download_file to avoid Windows path issues
                 # with temporary file rename operations on files with special characters
                 s3_object = self.s3.Object(self.bucket_name, key)
@@ -146,6 +151,8 @@ class S3Bucket:
                 os.makedirs(os.path.dirname(local_file_path), exist_ok=True)
                 with open(local_file_path, 'wb') as f:
                     s3_object.download_fileobj(f, Callback=progress_callback)
+                    #s3_object.download_fileobj(f, Callback=gui_progress_callback)
+                    
             return True, None
         except ClientError as ce:
             msg = None
