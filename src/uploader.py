@@ -3,7 +3,8 @@
 #The entry point of the cli, it control the workflows based on the upload type, file or metadata.
 #############################
 import os
-from bento.common.utils import get_logger, LOG_PREFIX, get_time_stamp
+#from bento.common.utils import get_logger, LOG_PREFIX, get_time_stamp
+from GUIuploaderFunctions import get_time_stamp, get_logger
 from common.constants import UPLOAD_TYPE, S3_BUCKET, FILE_NAME_DEFAULT, BATCH_STATUS, DRY_RUN, \
     BATCH_BUCKET, BATCH, BATCH_ID, FILE_PREFIX, TEMP_CREDENTIAL, SUCCEEDED, ERRORS, BATCH_CREATED, BATCH_UPDATED, \
     FILE_PATH, SKIPPED, TYPE_FILE, CLI_VERSION, HEARTBEAT_INTERVAL_CONFIG, PRE_MANIFEST, FILE_ID_DEFAULT, SUBFOLDER_FILE_NAME
@@ -15,14 +16,16 @@ from file_uploader import FileUploader
 from process_manifest import process_manifest_file
 from common.upload_heart_beater import UploadHeartBeater
 
-if LOG_PREFIX not in os.environ:
-    os.environ[LOG_PREFIX] = 'Uploader Main'
+#if LOG_PREFIX not in os.environ:
+#    os.environ[LOG_PREFIX] = 'Uploader Main'
 
-log = get_logger('FileLoader')
+#log = get_logger('FileLoader')
+log = get_logger('GUIUPLOADER')
 # public function to received args and dispatch to different modules for different uploading types, file or metadata
 def controller(): 
     # print cli version
-    print(f"v{CLI_VERSION}") 
+    print(f"v{CLI_VERSION}")
+    log.info(f"CLI Verions: v{CLI_VERSION}") 
     #step 1: process args, configuration file
     config = Config()
     # step 1.1: check cli version

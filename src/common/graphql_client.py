@@ -2,16 +2,22 @@
 
 import requests
 import json
-from bento.common.utils import get_logger
+#from bento.common.utils import get_logger
+
+#from GUIuploaderFunctions import get_logger
+import GUIuploaderFunctions
 from common.constants import UPLOAD_TYPE, API_URL, SUBMISSION_ID, TOKEN, MAX_UPDATE_BATCH_PAYLOAD_SIZE
 from common.utils import get_exception_msg
+
+
 class APIInvoker:
     def __init__(self, configs):
         self.token = configs.get(TOKEN)
         self.headers = {'Authorization': f'Bearer {self.token}'}
         self.url = configs.get(API_URL)
         self.submissionId = configs.get(SUBMISSION_ID)
-        self.log = get_logger('GraphQL API')
+        #self.log = get_logger('GraphQL API')
+        self.log = GUIuploaderFunctions.get_logger('GUIUPLOADER')
         self.type = configs.get(UPLOAD_TYPE)
 
     #1) get sts temp credential for file/metadata uploading to S3 bucket

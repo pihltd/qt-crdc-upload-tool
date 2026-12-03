@@ -9,17 +9,13 @@ from PyQt6.QtGui import QTextCursor
 #from upload_config import Config
 #from common.progress_bar import ProgressCallback
 
-#import logging
-from GUIUploaderFunctionalClasses import QtLogHandler
-from GUIuploaderFunctions import get_time_stamp
+import logging
+#from GUIUploaderFunctionalClasses import qtWidgetLogHandler
+from GUIuploaderFunctions import get_time_stamp, get_logger
 from GUIProgressBar import GuiProgress
-#from PyQt6 import QtCore, QtGui, QtWidgets
 
 import os
 from pathlib import Path
-import yaml
-import logging
-import time
 #from common.constants import UPLOAD_TYPE, UPLOAD_TYPES, FILE_NAME_DEFAULT, FILE_SIZE_DEFAULT, MD5_DEFAULT, \
 #    API_URL, TOKEN, SUBMISSION_ID, FILE_DIR, FILE_MD5_FIELD, PRE_MANIFEST, FILE_NAME_FIELD, FILE_SIZE_FIELD, RETRIES, OVERWRITE, \
 #    DRY_RUN, TYPE_FILE, FILE_ID_FIELD, OMIT_DCF_PREFIX, S3_START, FROM_S3, HEARTBEAT_INTERVAL_CONFIG, CLI_VERSION, ARCHIVE_MANIFEST
@@ -40,52 +36,23 @@ import time
 #    def reset(self):
 #        self.prog_bar.setValue(0)
 
-
-
-class guiLogger():
-    def __init__(self):
-        super().__init__()
-        APP_NAME = 'APP_NAME'
-        LOG_PREFIX = 'BENTO_LOG_FILE_PREFIX'
-        FILE_HANDLER = "file-handler"
-        app_name = os.environ.get(APP_NAME, '-')
-        logmachine = QtLogHandler()
-        formatter = logging.Formatter(f'<14>1 %(asctime)s.%(msecs)03dZ - {app_name} %(process)d - - %(levelname)s: (%(name)s) %(message)s',"%Y-%m-%dT%H:%M:%S")
-        formatter.converter = time.gmtime
-        logmachine.setFormatter(formatter)
-        logmachine.log_received.connect(self.logDisplay.appendPlainText)
-
-        # File log
-        log_folder = os.environ.get('BENTO_LOG_FOLDER', 'tmp')
-        if not os.path.isdir(log_folder):
-            os.makedirs(log_folder, exist_ok=True)
-        log_file_prefix = os.environ.get(LOG_PREFIX, 'bento')
-        log_file = os.path.join(log_folder, f'{log_file_prefix}-{get_time_stamp()}.log')
-        file_handler = logging.FileHandler(log_file)
-        file_handler.name = FILE_HANDLER
-        file_handler.setFormatter(formatter)
-
-        logger = logging.getLogger('GUIFileUpload')
-        logger.setLevel(logging.DEBUG)
-        if not logger.handlers:
-            logger.addHandler(logmachine)
-            logger.addHandler(file_handler)
-
 class fileDialog():
     def __init__(self, startdir):
         super().__init__()
-        self.logger.info("In file dialog function")
+        #logger = logging.getLogger('GUIUPLOADER')
+        logger = get_logger('GUIUPLOADER')
+        logger.info("In file dialog function")
         self.filedialog = QFileDialog()
         self.filedialog.setFileMode(QFileDialog.FileMode.ExistingFiles)
         self.filedialog.setViewMode(QFileDialog.ViewMode.Detail)
         self.filedialog.setDirectory(os.path.expanduser(startdir))
-        self.configfile = None
+        #self.configfile = None
         
         if self.filedialog.exec():
             fileNames = self.filedialog.selectedFiles()
             self.configfile = str(Path(fileNames[0]))
             
-
+'''
 class StdOutRedirector():
     #https://medium.com/@nugroho.wijatmiko/real-time-logging-with-pyqt6-78410e67860c
     def __init__(self, text_widget):
@@ -98,19 +65,8 @@ class StdOutRedirector():
         
     def flush(self):
         pass
-
-
-'''  
-class QTextEditLogger(logging.Handler):
-    def __init__(self, parent):
-        super().__init__()
-        self.widget = QTextEdit(parent)
-        self.widget.setReadOnly(True)
-        
-    def emit(self, record):
-        msg = self.format(record)
-        self.widget.insertPlainText(f"\n{msg}")
 '''
+
 
 class GuiUploader(object):
     def windowSetup(self, MainWindow):      
@@ -147,7 +103,8 @@ class GuiUploader(object):
         self.step2explained = QLabel("Clicke on the 'Select configuration file' button and select the configuration file downloaded in Step 1")
         self.step2explained.setWordWrap(True)
         self.fileDialogButton = QPushButton("Select configuration file")
-        self.fileDialogButton.setStyleSheet("background-color:#47AEFF")
+        #self.fileDialogButton.setStyleSheet("background-color:#47AEFF")
+        self.fileDialogButton.setStyleSheet("QPushButton { background-color:#47AEFF}" "QPushButton:pressed { background-color: red}")
         self.fileDialogButton.clicked.connect(self.launchFileDialog)
         
         step2Layout.addWidget(self.step2label)
@@ -190,7 +147,7 @@ class GuiUploader(object):
         self.step4explained = QLabel("If the configuration information is correct, start the upload by clicking the 'Start File Upload' button.  NOTE: This program must remain running until all files have been uploaded to CRDC.")
         self.step4explained.setWordWrap(True)
         self.cliDialogButton = QPushButton("Start File Upload")
-        self.cliDialogButton.setStyleSheet("background-color:#47AEFF")
+        self.cliDialogButton.setStyleSheet("QPushButton { background-color:#47AEFF}" "QPushButton:pressed { background-color: red}")
         self.cliDialogButton.clicked.connect(self.fileUploadKickoff)
     
         step4Layout.addWidget(self.step4Label)
@@ -202,7 +159,7 @@ class GuiUploader(object):
         
         # Add exit button
         self.exitButton = QPushButton("Exit")
-        self.exitButton.setStyleSheet("background-color:#47AEFF")
+        self.exitButton.setStyleSheet("QPushButton { background-color:#47AEFF}" "QPushButton:pressed { background-color: red}")
         self.exitButton.clicked.connect(self.close)
         launchCloseLayout.addWidget(self.exitButton)
         buttonwidget =QWidget()

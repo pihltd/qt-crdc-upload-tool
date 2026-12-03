@@ -4,40 +4,15 @@ import yaml
 from common.constants import UPLOAD_TYPE, UPLOAD_TYPES, FILE_NAME_DEFAULT, FILE_SIZE_DEFAULT, MD5_DEFAULT, \
     API_URL, TOKEN, SUBMISSION_ID, FILE_DIR, FILE_MD5_FIELD, PRE_MANIFEST, FILE_NAME_FIELD, FILE_SIZE_FIELD, RETRIES, OVERWRITE, \
     DRY_RUN, TYPE_FILE, FILE_ID_FIELD, OMIT_DCF_PREFIX, S3_START, FROM_S3, HEARTBEAT_INTERVAL_CONFIG, CLI_VERSION, ARCHIVE_MANIFEST
-from bento.common.utils import get_logger
+#from bento.common.utils import get_logger
 from common.graphql_client import APIInvoker
 from common.utils import clean_up_key_value, compare_version
+import logging
 CLI_VERSION_API = "https://hub.datacommons.cancer.gov/api/graphql"
 class Config():
     def __init__(self, configfile):
-        self.log = get_logger('Upload Config')
-        #parser = argparse.ArgumentParser(description='Upload files to AWS s3 bucket')
-        #parser.add_argument('-v', '--version', action='store_true', help='Show version and continue')
-        #parser.add_argument('-a', '--api-url', help='API endpoint URL, required')
-        #parser.add_argument('-k', '--token', help='API token string, required')
-        #parser.add_argument('-u', '--submission', help='submission ID, required')
-        #parser.add_argument('-t', '--type', choices=UPLOAD_TYPES, help='valid value in [“data file”, “metadata”], required')
-        #parser.add_argument('-d', '--data', help='folder that contains either data files (type = “data file”) or metadata (TSV/TXT) files (type = “metadata”), required')
-        #parser.add_argument('--overwrite', default=False, type=bool, help='Overwrite file even same size file already exists at destination, optional, default is false')
-        #parser.add_argument('--dryrun', default=False, type=bool, help='Only check original file, won\'t copy any files, optional, default is false')
-        #args for data file type
-        #parser.add_argument('-f', '--manifest', help='path to manifest file, conditional required when type = “data file"')
-
-        #parser.add_argument('-r', '--retries', type=int, help='file uploading retries, optional, default value is 3')
-
-        #for better user experience, using configuration file to pass all args above
-        #parser.add_argument('-c', '--config', help='configuration file, can potentially contain all above parameters, optional')
-        # Bypass archive(zip) validation, archive manifest is no longer required
-        #parser.add_argument('--bypass-archive-validation', action='store_true', default=False, help='Bypass archive(zip) validation, archive manifest is no longer required')
-        
-        #args = parser.parse_args()
+        self.log = logging.getLogger('GUIUPLOADER')
         self.data = {}
-        #if args.config:
-        #if not os.path.isfile(args.config.strip()):
-        #    self.log.critical(f'Configuration file “{args.config}” is not readable. Please make sure the path is correct and the file is readable.')
-        #    return None
-        #with open(args.config.strip()) as c_file:
-        #    self.data = yaml.safe_load(c_file)['Config']
         
         if not os.path.isfile(configfile):
             self.log.critical(f'Configuration file “{configfile}” is not readable. Please make sure the path is correct and the file is readable.')

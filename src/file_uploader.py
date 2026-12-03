@@ -3,7 +3,8 @@ import os
 import time
 from collections import deque
 from datetime import datetime
-from bento.common.utils import get_logger
+#from bento.common.utils import get_logger
+import GUIuploaderFunctions
 from common.constants import FILE_NAME_DEFAULT, SUCCEEDED, ERRORS,  OVERWRITE, DRY_RUN,\
     S3_BUCKET, TEMP_CREDENTIAL, FILE_PREFIX, RETRIES, FILE_DIR, FROM_S3, FILE_PATH,FILE_SIZE_DEFAULT, MD5_DEFAULT,\
     SUBFOLDER_FILE_NAME, TEMP_DOWNLOAD_DIR, BYPASS_ARCHIVE_VALIDATION, MAX_DELETE_RETRY
@@ -39,7 +40,7 @@ class FileUploader:
         self.overwrite = configs.get(OVERWRITE)
         self.dryrun = configs.get(DRY_RUN)
         self.upload_log_dir = None
-        self.log = get_logger('File_Uploader')
+        self.log = GUIuploaderFunctions.get_logger('GUIUPLOADER')
         self.from_s3 = configs.get(FROM_S3)
         self.invalid_count = 0
         # Statistics

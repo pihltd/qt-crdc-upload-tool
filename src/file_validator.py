@@ -10,7 +10,9 @@ from common.constants import UPLOAD_TYPE, TYPE_FILE, TYPE_MATE_DATA, FILE_NAME_D
     FILE_ID_FIELD, OMIT_DCF_PREFIX, FROM_S3, TEMP_DOWNLOAD_DIR, S3_START, MD5_CACHE_DIR, MD5_CACHE_FILE, MODIFIED_AT, SUBFOLDER_FILE_NAME,\
     TEMP_UNZIP_DIR, ARCHIVE_MANIFEST, ARCHIVE_NAME, MAX_CREATE_BATCH_PAYLOAD_SIZE, SUBMISSION_ID, BYPASS_ARCHIVE_VALIDATION
 from common.utils import clean_up_key_value, clean_up_strs, is_valid_uuid
-from bento.common.utils import get_logger
+#from bento.common.utils import get_logger
+#from GUIuploaderFunctions import get_logger
+import GUIuploaderFunctions
 from common.utils import extract_s3_info_from_url, dump_data_to_csv
 from common.s3util import S3Bucket
 from common.md5_calculator import calculate_file_md5
@@ -30,7 +32,8 @@ class FileValidator:
         self.pre_manifest = configs.get(PRE_MANIFEST)
         self.archive_manifest= configs.get(ARCHIVE_MANIFEST)
         self.fileList = [] #list of files object {file_name, file_path, file_size, invalid_reason}
-        self.log = get_logger('File_Validator')
+        #self.log = get_logger('File_Validator')
+        self.log = GUIuploaderFunctions.get_logger('GUIUPLOADER')
         self.invalid_count = 0
         self.has_file_id = None
         self.manifest_rows = None

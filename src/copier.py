@@ -3,7 +3,12 @@ import os
 
 from boto3.s3.transfer import TransferConfig
 from botocore.exceptions import ClientError, SSLError
-from bento.common.utils import get_logger, format_bytes, removeTrailingSlash, get_md5_hex_n_base64
+#from bento.common.utils import get_logger, format_bytes, removeTrailingSlash, get_md5_hex_n_base64
+from bento.common.utils import removeTrailingSlash, get_md5_hex_n_base64
+
+import GUIuploaderFunctions
+import GUIUploaderFunctionalClasses
+
 from common.progress_bar import create_progress_bar, ProgressCallback
 from common.graphql_client import APIInvoker
 from common.s3util import S3Bucket
@@ -45,7 +50,7 @@ class Copier:
         else:
             raise ValueError(f'Invalid prefix: "{prefix}"')
        
-        self.log = get_logger('Copier')
+        self.log = GUIuploaderFunctions.get_logger('GUIUPLOADER')
         self.files_exist_at_dest = 0
         self.files_copied = 0
         self.files_not_found = set()
