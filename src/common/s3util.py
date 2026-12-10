@@ -107,6 +107,14 @@ class S3Bucket:
         extra_args.update({'ContentDisposition': f'attachment; filename="{file_name}"'})
         self.bucket.upload_fileobj(
             stream, key, ExtraArgs=extra_args, Config=config, Callback=progress_callback)
+        
+    #tdp modified version
+    def upload_file_obj2(self, stream, key, file_name, config=None, extra_args={'ACL': BUCKET_OWNER_ACL}):
+        if self.is_token_expired():
+            self.refreshToken()
+        extra_args.update({'ContentDisposition': f'attachment; filename="{file_name}"'})
+        self.bucket.upload_fileobj(
+            stream, key, ExtraArgs=extra_args, Config=config)
 
     def get_object_size(self, key):
         try:
@@ -232,6 +240,29 @@ class S3Bucket:
                 result = self.upload_part(part_number, data, key)  # must raise on error
                 self.parts.append(result)
                 progress_callback(len(data))
+
+            self.complete_upload(key)
+
+        except Exception as e:
+            self.log.error(f"Failed to upload large file, {e}.")
+            self.abort_upload(key)
+            raise
+        
+    
+    # tdp version    
+    def upload_large_file_partly2(self, fileobj: BinaryIO, key, size):
+        self.parts = []
+        part_size = self.calculate_part_size(size)
+        try:
+            self.initiate_multipart_upload(key)
+            total_parts = math.ceil(size / part_size)
+            for part_number in range(1, total_parts + 1):
+                data = fileobj.read(part_size)
+                if not data:
+                    break
+                result = self.upload_part(part_number, data, key)  # must raise on error
+                self.parts.append(result)
+                #progress_callback(len(data))
 
             self.complete_upload(key)
 

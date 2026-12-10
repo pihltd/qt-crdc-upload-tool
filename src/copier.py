@@ -8,6 +8,7 @@ from bento.common.utils import removeTrailingSlash, get_md5_hex_n_base64
 
 import GUIuploaderFunctions
 import GUIUploaderFunctionalClasses
+from PyQt6.QtCore import QThreadPool
 
 from common.progress_bar import create_progress_bar, ProgressCallback
 from common.graphql_client import APIInvoker
@@ -134,18 +135,30 @@ class Copier:
             chunk_size = self.MULTI_PART_CHUNK_SIZE if parts < self.PARTS_LIMIT else int(org_size) // self.PARTS_LIMIT
             t_config = TransferConfig(multipart_threshold=self.MULTI_PART_THRESHOLD,
                                         multipart_chunksize=chunk_size)
+            #
+            # TDP runner changes
+            #
+            self.threadpool = QThreadPool()
+            self.runner = GUIUploaderFunctionalClasses.JobRunner()
+            self.runner.signals.progress.connect(self.prog_bar)
+            
+            #with open(org_url, 'rb') as stream, GUIUploaderFunctionalClasses.JobRunner() as self.runner:
+                
+            
             with open(org_url, 'rb') as stream, create_progress_bar() as progress:
-                task_id = progress.add_task("Uploading...", total=org_size)
-                progress_callback = ProgressCallback(org_size, progress, task_id)
+                #task_id = progress.add_task("Uploading...", total=org_size)
+                #progress_callback = ProgressCallback(org_size, progress, task_id)
                 #
                 #  This may be where the progress bar call goes
                 #
                 #
                 if org_size <= self.MULTI_PART_CHUNK_SIZE * 50: # less than or equal to 5G, call auto multipart upload
-                    self.bucket.upload_file_obj(stream, key, progress_callback, file_name, t_config)
+                    #self.bucket.upload_file_obj(stream, key, progress_callback, file_name, t_config)
+                    self.bucket.upload_file_obj2(stream, key, file_name, t_config)
                 else:
                     # call manual multipart upload if size > 5G
-                    self.bucket.upload_large_file_partly(stream, key, org_size, progress_callback)
+                    #self.bucket.upload_large_file_partly(stream, key, org_size, progress_callback)
+                    self.bucket.upload_large_file_partly2(stream, key, org_size)
 
         else: #small file
             md5_obj = get_md5_hex_n_base64(org_url)
@@ -156,3 +169,19 @@ class Copier:
         self.files_copied += 1
         size, msg =  self.bucket.get_object_size(key)
         return size
+    
+    
+    def _upload_obj2(self, org_url, key, org_size, file_name):
+    
+            if self.type == TYPE_FILE or org_size > self.SINGLE_PUT_LIMIT: #study files upload (big files)    
+                parts = int(org_size) // self.MULTI_PART_CHUNK_SIZE
+                chunk_size = self.MULTI_PART_CHUNK_SIZE if parts < self.PARTS_LIMIT else int(org_size) // self.PARTS_LIMIT
+                t_config = TransferConfig(multipart_threshold=self.MULTI_PART_THRESHOLD,
+                                            multipart_chunksize=chunk_size)
+                
+                
+            else: #small file
+                md5_obj = get_md5_hex_n_base64(org_url)
+                md5_base64 = md5_obj['base64']
+                with open(org_url, 'rb') as data:
+                    self.bucket.put_file_obj(org_size, key, data, md5_base64 )
